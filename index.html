@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>استعلام بيانات الطالب</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      background-color: #f3f3f3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      width: 360px;
+      text-align: center;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    #result {
+      margin-top: 20px;
+      text-align: right;
+      direction: rtl;
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    }
+
+    .title {
+      color: #007bff;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 class="title">🔍 استعلام بيانات الطالب</h2>
+
+    <label>رقم الهوية الإماراتية:</label>
+    <input type="text" id="idNumber" placeholder="784xxxxxxxxxxxx">
+
+    <label>نوع الخدمة:</label>
+    <select id="serviceType">
+      <option value="">اختر نوع الخدمة</option>
+      <option value="ألف">خدمة بيانات الطالب - ألف</option>
+      <option value="بوابة">خدمة بيانات الطالب - بوابة التعلم الذكي</option>
+    </select>
+
+    <button onclick="searchData()">بحث</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    async function searchData() {
+      const id = document.getElementById("idNumber").value.trim();
+      const service = document.getElementById("serviceType").value;
+      const resultDiv = document.getElementById("result");
+
+      if (!id || !service) {
+        resultDiv.innerHTML = "<p style='color:red;'>⚠️ الرجاء إدخال رقم الهوية واختيار نوع الخدمة.</p>";
+        return;
+      }
+
+      // 🔗 ضع هنا رابط Google Apps Script الذي نسخته بعد النشر
+      const apiUrl = "https://script.google.com/macros/s/AKfycbzxAQtbSWwCKhgoDyqzXOa51431pRlpTg2yp1ldhCSRKQ1vGyQM-_fBNCqascqCZ2Ai/exec";
+
+      resultDiv.innerHTML = "<p>⏳ جاري البحث...</p>";
+
+      try {
+        const res = await fetch(`${apiUrl}?id=${id}&service=${service}`);
+	const text = await res.text();
+        console.log(text);
+
+        if (text === "not_found") {
+          resultDiv.innerHTML = "<p style='color:red;'>❌ لا توجد بيانات مطابقة.</p>";
+        } else if (text === "missing_parameters") {
+          resultDiv.innerHTML = "<p style='color:red;'>⚠️ المعلمات غير مكتملة.</p>";
+        } else {
+          const data = JSON.parse(text);
+          let display = `<h3>📋 بيانات الطالب:</h3><p>الاسم: ${data.name}</p>`;
+
+          if (service === "ألف") {
+            display += `<p>كلمة المرور: <strong>${data.password}</strong></p>`;
+          } else if (service === "بوابة") {
+            display += `<p>إيميل الطالب: <strong>${data.email}</strong></p>`;
+          }
+
+          resultDiv.innerHTML = display;
+        }
+      } catch (err) {
+        resultDiv.innerHTML = "<p style='color:red;'>⚠️ حدث خطأ أثناء الاتصال.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
